@@ -1,0 +1,15 @@
+variable "name" { type = string }
+variable "role_arn" { type = string }
+variable "lambdas_dir" { type = string }
+variable "image" { type = string }
+variable "cluster_arn" { type = string }
+variable "subnet_ids" { type = list(string) }
+variable "assign_public_ip" { type = bool }
+variable "security_group_id" { type = string }
+variable "reports_bucket" { type = string }
+variable "scans_table" { type = string }
+variable "jobs_table" { type = string }
+variable "merges_table" { type = string }
+variable "alerts_topic_arn" { type = string }
+variable "token_secret_id" { type = string }
+variable "desired_count" { type = number }

@@ -64,3 +64,17 @@ output "pentest_trigger_secret" {
 output "alerts_topic_arn" {
   value = module.alerts.topic_arn
 }
+
+output "github_webhook_url" {
+  description = "Paste into the repo's GitHub webhook settings (Payload URL)"
+  value       = module.sast.webhook_url
+}
+
+output "github_webhook_secret_name" {
+  description = "Secrets Manager name of the webhook secret (paste its value into GitHub)"
+  value       = module.sast.webhook_secret_name
+}
+
+output "dashboard_url" {
+  value = "${module.sast.api_endpoint}/"
+}

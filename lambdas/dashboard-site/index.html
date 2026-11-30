@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DoubleCheck</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z' fill='%230E8A8A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #15213b; --teal: #0e8a8a; --orange: #e2582f;
+    --ink: #1c2533; --muted: #5b6577; --line: #dde2ea; --page: #eef1f5; --surface: #ffffff;
+    --high: #c2362f; --medium: #c98a12; --low: #7a8699; --good: #2f8a4e;
+    --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --sans: Lato, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #e7ecf3; --muted: #9aa6b8; --line: #2b3a57; --page: #0f1829; --surface: #16223a; --low: #8c98ab; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 var(--sans); }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+  header { background: var(--navy); color: #fff; padding: 20px max(20px, calc((100vw - 1120px) / 2)); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+  .brand h1 { font: 700 26px/1 var(--serif); margin: 0; }
+  .brand p { margin: 2px 0 0; color: #b9c4d6; font-size: 14px; }
+  header label { font-size: 14px; color: #b9c4d6; }
+  select { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid #3b4b6b; background: #1d2b48; color: #fff; }
+  .updated { font-size: 13px; color: #b9c4d6; min-width: 9em; text-align: right; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; }
+
+  /* The two checks, side by side: the memorable part of the page */
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: 12px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+  .check { padding: 24px 28px; position: relative; }
+  .check + .check { border-left: 1px solid var(--line); }
+  .check::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; }
+  .check.sast::before { background: var(--teal); }
+  .check.pentest::before { background: var(--orange); }
+  .check h2 { margin: 0; font: 600 15px/1.3 var(--sans); color: var(--muted); }
+  .check h2 b { color: var(--ink); }
+  .verdict { font: 700 44px/1.1 var(--serif); margin: 10px 0 6px; }
+  .v-block, .v-alert { color: var(--high); }
+  .v-warn { color: var(--medium); }
+  .v-pass, .v-clean { color: var(--good); }
+  .v-none { color: var(--muted); font-size: 28px; }
+  .reason { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+  .sev { display: flex; gap: 18px; flex-wrap: wrap; font-size: 15px; }
+  .sev span { display: inline-flex; align-items: baseline; gap: 6px; }
+  .sev strong { font: 700 22px/1 var(--serif); }
+  .sev .h strong { color: var(--high); } .sev .m strong { color: var(--medium); } .sev .l strong { color: var(--low); }
+  .meta { margin-top: 14px; font-size: 14px; color: var(--muted); }
+
+  section.panel { margin-top: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; }
+  .panel-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .panel-head h2 { font: 700 21px/1.2 var(--serif); margin: 0 auto 0 0; }
+  .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .toggle button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--muted); padding: 6px 14px; cursor: pointer; }
+  .toggle button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  .legend { display: flex; gap: 16px; font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+  .totals { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 14px; font-size: 15px; color: var(--muted); }
+  .totals b { color: var(--ink); font: 700 20px/1 var(--serif); margin-right: 4px; }
+  svg text { fill: var(--muted); font: 12px var(--sans); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 720px; }
+  th { text-align: left; font-weight: 700; color: var(--muted); font-size: 14px; padding: 8px 10px; border-bottom: 2px solid var(--line); }
+  td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  td.num { font-variant-numeric: tabular-nums; }
+  .kind { display: inline-flex; align-items: center; gap: 8px; }
+  .kind::before { content: ""; width: 10px; height: 10px; border-radius: 50%; }
+  .kind.sast::before { background: var(--teal); } .kind.pentest::before { background: var(--orange); }
+  .badge { font-weight: 700; font-size: 14px; padding: 2px 10px; border-radius: 999px; border: 1.5px solid currentColor; }
+  .empty, .error { padding: 18px 0; color: var(--muted); }
+  .error { color: var(--high); }
+
+  @media (max-width: 760px) {
+    .checks { grid-template-columns: 1fr; }
+    .check + .check { border-left: 0; border-top: 1px solid var(--line); }
+    .verdict { font-size: 36px; }
+    .updated { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z" fill="#fff"/><path d="m9 16 4 4 5-7" stroke="#0e8a8a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="m14 19 3 3 7-10" stroke="#e2582f" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <div><h1>DoubleCheck</h1><p>Catch it in the code. Catch it in the app.</p></div>
+  </div>
+  <label for="repo">Repository</label>
+  <select id="repo"><option>Loading…</option></select>
+  <div class="updated" id="updated" aria-live="polite"></div>
+</header>
+
+<main>
+  <div class="checks" id="checks">
+    <div class="check sast"><h2><b>Before merge</b>, SAST on pull requests</h2><div class="verdict v-none">Loading…</div></div>
+    <div class="check pentest"><h2><b>After deploy</b>, pentest of staging</h2><div class="verdict v-none">Loading…</div></div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Open findings by week</h2>
+      <div class="toggle" role="group" aria-label="Scan type">
+        <button type="button" data-type="sast" aria-pressed="true">SAST</button>
+        <button type="button" data-type="pentest" aria-pressed="false">Pentest</button>
+      </div>
+    </div>
+    <div id="chart"></div>
+    <div class="legend"><span><i style="background:var(--high)"></i>High</span><span><i style="background:var(--medium)"></i>Medium</span><span><i style="background:var(--low)"></i>Low</span></div>
+    <div class="totals" id="totals"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Scan history</h2></div>
+    <div class="table-wrap" id="history"></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const WORDS = { block: "Blocked", warn: "Passed with warnings", pass: "Passed", alert: "Alert", clean: "Clean" };
+let state = { repo: null, type: "sast" };
+
+async function api(path) {
+  const res = await fetch(path, { headers: { accept: "application/json" } });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error?.message || `Request failed (${res.status})`);
+  return body;
+}
+
+function ago(iso) {
+  const s = Math.round((Date.now() - new Date(iso)) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+function checkCard(kind, title, scan, repo) {
+  const head = `<h2><b>${title[0]}</b>, ${title[1]}</h2>`;
+  if (!scan) return `<div class="check ${kind}">${head}<div class="verdict v-none">No scans yet</div>
+    <p class="reason">${kind === "sast" ? "Open a pull request to run the first scan." : "Deploy to staging to run the first pentest."}</p></div>`;
+  const c = scan.counts || {};
+  const where = scan.pr ? `<a href="https://github.com/${esc(repo)}/pull/${scan.pr}">PR #${scan.pr}</a>` : esc(scan.environment || scan.branch || "");
+  const commit = scan.commitSha ? `commit <a href="https://github.com/${esc(repo)}/commit/${esc(scan.commitSha)}">${esc(scan.commitSha.slice(0, 7))}</a>` : "";
+  return `<div class="check ${kind}">${head}
+    <div class="verdict v-${esc(scan.decision)}">${esc(WORDS[scan.decision] || scan.decision)}</div>
+    <div class="sev"><span class="h"><strong>${c.HIGH ?? 0}</strong>high</span><span class="m"><strong>${c.MEDIUM ?? 0}</strong>medium</span><span class="l"><strong>${c.LOW ?? 0}</strong>low</span></div>
+    <div class="meta">${[where, commit, ago(scan.scanAt)].filter(Boolean).join(", ")}</div></div>`;
+}
+
+async function loadRepos() {
+  const data = await api("/api/repos");
+  const sel = $("repo");
+  if (!data.repos.length) {
+    sel.innerHTML = "<option>No repositories yet</option>";
+    $("checks").innerHTML = checkCard("sast", ["Before merge", "SAST on pull requests"], null) + checkCard("pentest", ["After deploy", "pentest of staging"], null);
+    $("history").innerHTML = '<p class="empty">No scans yet. Open a pull request on a repository with the DoubleCheck webhook to see results here.</p>';
+    $("chart").innerHTML = ""; return null;
+  }
+  const keep = state.repo && data.repos.some((r) => r.repo === state.repo) ? state.repo : data.repos[0].repo;
+  sel.innerHTML = data.repos.map((r) => `<option ${r.repo === keep ? "selected" : ""}>${esc(r.repo)}</option>`).join("");
+  state.repo = keep;
+  const current = data.repos.find((r) => r.repo === keep);
+  $("checks").innerHTML = checkCard("sast", ["Before merge", "SAST on pull requests"], current.latest.sast, keep)
+    + checkCard("pentest", ["After deploy", "pentest of staging"], current.latest.pentest, keep);
+  return keep;
+}
+
+function drawChart(series) {
+  const W = 1040, H = 220, pad = { l: 36, r: 8, t: 10, b: 28 };
+  const max = Math.max(1, ...series.map((w) => w.openFindings.HIGH + w.openFindings.MEDIUM + w.openFindings.LOW));
+  const bw = (W - pad.l - pad.r) / series.length;
+  const y = (v) => pad.t + (H - pad.t - pad.b) * (1 - v / max);
+  let bars = "";
+  series.forEach((w, i) => {
+    const x = pad.l + i * bw + bw * 0.2, width = bw * 0.6;
+    let base = 0;
+    for (const [sev, color] of [["LOW", "var(--low)"], ["MEDIUM", "var(--medium)"], ["HIGH", "var(--high)"]]) {
+      const v = w.openFindings[sev];
+      if (v) bars += `<rect x="${x}" y="${y(base + v)}" width="${width}" height="${y(base) - y(base + v)}" fill="${color}" rx="2"><title>${sev.toLowerCase()}: ${v}</title></rect>`;
+      base += v;
+    }
+    const d = new Date(w.weekStart + "T00:00:00Z");
+    bars += `<text x="${x + width / 2}" y="${H - 8}" text-anchor="middle">${d.toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })}</text>`;
+  });
+  const grid = [0, 0.5, 1].map((f) => { const v = Math.round(max * f); return `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pad.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`; }).join("");
+  $("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Open findings per week">${grid}${bars}</svg>`;
+}
+
+async function loadTrends() {
+  const t = await api(`/api/trends?repo=${encodeURIComponent(state.repo)}&weeks=8&scanType=${state.type}`);
+  drawChart(t.series);
+  const o = t.totals.prOutcomes;
+  const outcomes = state.type === "sast"
+    ? `<span><b>${o.block ?? 0}</b>PRs blocked</span><span><b>${o.warn ?? 0}</b>passed with warnings</span><span><b>${o.pass ?? 0}</b>passed</span>`
+    : `<span><b>${t.totals.scans}</b>pentests run</span>`;
+  $("totals").innerHTML = `${outcomes}<span><b>${t.totals.newFindings}</b>new findings</span><span><b>${t.totals.fixedFindings}</b>fixed</span>`;
+}
+
+async function loadHistory() {
+  const s = await api(`/api/scans?repo=${encodeURIComponent(state.repo)}&days=30&limit=25`);
+  if (!s.scans.length) { $("history").innerHTML = '<p class="empty">No scans in the last 30 days.</p>'; return; }
+  const rows = s.scans.map((x) => {
+    const c = x.counts;
+    const where = x.prUrl ? `<a href="${esc(x.prUrl)}">PR #${x.pr}</a>` : esc(x.environment || x.branch || "");
+    return `<tr><td>${esc(ago(x.scanAt))}</td>
+      <td><span class="kind ${esc(x.scanType)}">${x.scanType === "pentest" ? "Pentest" : "SAST"}</span></td>
+      <td>${where}</td>
+      <td>${x.commitUrl ? `<a href="${esc(x.commitUrl)}">${esc(x.commitSha.slice(0, 7))}</a>` : ""}</td>
+      <td><span class="badge v-${esc(x.decision)}">${esc(WORDS[x.decision] || x.decision)}</span></td>
+      <td class="num">${c.HIGH} / ${c.MEDIUM} / ${c.LOW}</td>
+      <td class="num">${x.firstScan ? "first scan" : `+${x.newCount} / −${x.fixedCount}`}</td></tr>`;
+  }).join("");
+  $("history").innerHTML = `<table><thead><tr><th>When</th><th>Check</th><th>Where</th><th>Commit</th><th>Result</th><th>High / medium / low</th><th>New / fixed</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+async function refresh() {
+  try {
+    if (await loadRepos()) await Promise.all([loadTrends(), loadHistory()]);
+    $("updated").textContent = `Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+  } catch (err) {
+    $("history").innerHTML = `<p class="error">Couldn't load scan data: ${esc(err.message)}. The page retries every 30 seconds.</p>`;
+  }
+}
+
+$("repo").addEventListener("change", (e) => { state.repo = e.target.value; refresh(); });
+document.querySelectorAll(".toggle button").forEach((b) => b.addEventListener("click", () => {
+  state.type = b.dataset.type;
+  document.querySelectorAll(".toggle button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  loadTrends().catch((err) => { $("chart").innerHTML = `<p class="error">${esc(err.message)}</p>`; });
+}));
+refresh();
+setInterval(refresh, 30000);
+</script>
+</body>
+</html>

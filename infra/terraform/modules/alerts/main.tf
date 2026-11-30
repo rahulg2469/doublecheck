@@ -1,5 +1,6 @@
-# Email alerts:
-#   worker saves report --> S3 event --> alerts Lambda --> decision "alert"? --> SNS --> email
+# Pentest results:
+#   worker saves report --> S3 event --> results Lambda --> scans table (dashboard),
+#     follow-up PR comment (merges table), and SNS email when the verdict is "alert"
 
 resource "aws_sns_topic" "alerts" {
   name = "${var.name}-pentest-alerts"
@@ -32,13 +33,16 @@ resource "aws_lambda_function" "alerts" {
   handler          = "index.handler"
   filename         = data.archive_file.alerts.output_path
   source_code_hash = data.archive_file.alerts.output_base64sha256
-  timeout          = 15
+  timeout          = 30
   memory_size      = 256
 
   environment {
     variables = {
-      TOPIC_ARN = aws_sns_topic.alerts.arn
-      ALERT_ON  = "alert"
+      TOPIC_ARN       = aws_sns_topic.alerts.arn
+      ALERT_ON        = "alert"
+      SCANS_TABLE     = var.scans_table
+      MERGES_TABLE    = var.merges_table
+      TOKEN_SECRET_ID = var.token_secret_id
     }
   }
 

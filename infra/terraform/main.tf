@@ -58,6 +58,62 @@ module "alerts" {
   name           = var.name
   role_arn       = local.lab_role_arn
   lambdas_dir    = "${path.root}/../../lambdas"
-  reports_bucket = module.pentest.reports_bucket
-  alert_emails   = var.alert_emails
+  reports_bucket  = module.pentest.reports_bucket
+  alert_emails    = var.alert_emails
+  scans_table     = module.data.scans_table
+  merges_table    = module.data.merges_table
+  token_secret_id = aws_secretsmanager_secret.github_token.name
+}
+
+# ---------- Stage 1 (SAST) and shared data ----------
+
+# GitHub token used by the SAST worker and Lambdas (statuses, comments, code download).
+# The value comes from terraform.tfvars (never committed); state is encrypted in S3.
+resource "aws_secretsmanager_secret" "github_token" {
+  name                    = "${var.name}/github-token"
+  description             = "GitHub fine-grained token for DoubleCheck"
+  recovery_window_in_days = 0
+}
+
+resource "aws_secretsmanager_secret_version" "github_token" {
+  secret_id     = aws_secretsmanager_secret.github_token.id
+  secret_string = var.github_token
+}
+
+module "data" {
+  source = "./modules/data"
+  name   = var.name
+}
+
+module "sast" {
+  source = "./modules/sast"
+
+  name              = var.name
+  role_arn          = local.lab_role_arn
+  lambdas_dir       = "${path.root}/../../lambdas"
+  image             = var.sast_image
+  cluster_arn       = module.staging.cluster_arn
+  subnet_ids        = var.sast_in_public_subnet ? module.network.public_subnet_ids : module.network.private_subnet_ids
+  assign_public_ip  = var.sast_in_public_subnet
+  security_group_id = module.network.sg_sast_scanner_id
+  reports_bucket    = module.pentest.reports_bucket
+  scans_table       = module.data.scans_table
+  jobs_table        = module.data.jobs_table
+  merges_table      = module.data.merges_table
+  alerts_topic_arn  = module.alerts.topic_arn
+  token_secret_id   = aws_secretsmanager_secret.github_token.name
+  desired_count     = var.sast_desired_count
+
+  depends_on = [aws_secretsmanager_secret_version.github_token]
+}
+
+module "dashboard" {
+  source = "./modules/dashboard"
+
+  name              = var.name
+  role_arn          = local.lab_role_arn
+  lambdas_dir       = "${path.root}/../../lambdas"
+  api_id            = module.sast.api_id
+  api_execution_arn = module.sast.api_execution_arn
+  scans_table       = module.data.scans_table
 }

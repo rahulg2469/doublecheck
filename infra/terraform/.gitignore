@@ -5,3 +5,5 @@ terraform.tfvars
 crash.log
 modules/trigger/.build/
 modules/alerts/.build/
+modules/sast/.build/
+modules/dashboard/.build/

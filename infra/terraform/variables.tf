@@ -60,3 +60,26 @@ variable "alert_emails" {
   type        = list(string)
   default     = []
 }
+
+variable "sast_image" {
+  description = "Full ECR URI + tag of the SAST scanner image"
+  type        = string
+}
+
+variable "github_token" {
+  description = "GitHub fine-grained token (contents read, statuses and pull requests read/write)"
+  type        = string
+  sensitive   = true
+}
+
+variable "sast_desired_count" {
+  description = "SAST worker tasks (set to 0 to pause without destroying)"
+  type        = number
+  default     = 1
+}
+
+variable "sast_in_public_subnet" {
+  description = "Fallback if a NAT gateway is unavailable: run the SAST worker in a public subnet with a public IP (still no inbound rules)"
+  type        = bool
+  default     = false
+}

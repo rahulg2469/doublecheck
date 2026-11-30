@@ -1,0 +1,36 @@
+version: 0.1
+resource_usage:
+  module.trigger.aws_apigatewayv2_api.trigger:
+    monthly_requests: 500
+  module.trigger.aws_lambda_function.intake:
+    monthly_requests: 500
+    request_duration_ms: 300
+  module.trigger.aws_lambda_function.runtask:
+    monthly_requests: 500
+    request_duration_ms: 1000
+  module.alerts.aws_lambda_function.alerts:
+    monthly_requests: 500
+    request_duration_ms: 300
+  module.trigger.aws_sqs_queue.jobs:
+    monthly_requests: 2000
+  module.trigger.aws_sqs_queue.dlq:
+    monthly_requests: 0
+  module.alerts.aws_sns_topic.alerts:
+    monthly_requests: 500
+  module.staging.aws_lb.staging:
+    monthly_lcu_hours: 30
+  module.staging.aws_cloudwatch_log_group.staging:
+    monthly_data_ingested_gb: 1
+    monthly_data_stored_gb: 1
+  module.pentest.aws_cloudwatch_log_group.pentest:
+    monthly_data_ingested_gb: 1
+    monthly_data_stored_gb: 1
+  module.trigger.aws_cloudwatch_log_group.intake:
+    monthly_data_ingested_gb: 0.5
+    monthly_data_stored_gb: 0.5
+  module.trigger.aws_cloudwatch_log_group.runtask:
+    monthly_data_ingested_gb: 0.5
+    monthly_data_stored_gb: 0.5
+  module.alerts.aws_cloudwatch_log_group.alerts:
+    monthly_data_ingested_gb: 0.5
+    monthly_data_stored_gb: 0.5
